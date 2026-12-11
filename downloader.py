@@ -9,13 +9,13 @@ from queue import Queue
 from utils import return_user_desktop, ffmpeg_existence_check, video_to_mp3_standard_options, download_video_to_mp3
 
 # Paths
-desktop = return_user_desktop()
+DEFAULT_DOWNLOAD_PATH = return_user_desktop()
 
 # Detect Ffmpeg
 ffmpeg_path = ffmpeg_existence_check(script_directory=Path(__file__).resolve().parent)
 
 # Standard yt dlp
-ydl_opts = video_to_mp3_standard_options(desktop, ffmpeg_path)
+ydl_opts = video_to_mp3_standard_options(DEFAULT_DOWNLOAD_PATH, ffmpeg_path)
 
 def single_youtube_url_no_list(input_url : str) -> str:
 
@@ -41,7 +41,7 @@ def main_logic(
         return False
 
     ydl_opts = video_to_mp3_standard_options(
-        desktop, 
+        DEFAULT_DOWNLOAD_PATH, 
         ffmpeg_path, 
         bitrate, 
         writethumbnail,

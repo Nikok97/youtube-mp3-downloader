@@ -2,15 +2,16 @@ import tkinter as tk
 import threading
 import sv_ttk
 
-from tkinter import ttk
+from tkinter import ttk, filedialog
 from queue import Queue, Empty
 from downloader import main_logic, mock_main_logic
+from utils import return_user_desktop
 
 class MainUI:
 
     def __init__(self) -> None:
-        pass
-
+        self.download_path = return_user_desktop()
+    
     def start_ui(self):
 
         self.queue = Queue()
@@ -28,9 +29,33 @@ class MainUI:
         self.file_menu.add_command(label="Exit", command=self.root.destroy)
         self.main_toolbar.add_cascade(label="File", menu=self.file_menu)
 
+        def get_and_refresh_download_path(entry):
+            path = filedialog.askdirectory()
+            self.download_path = path
+            entry.delete(0, tk.END)
+            entry.insert(0, str(self.download_path))
+            print(self.download_path)
+
+        def open_settings_window():
+            settings_window = tk.Toplevel(self.root)
+            settings_window.title("Options")
+            x = self.root.winfo_x()
+            y = self.root.winfo_y()
+            settings_window.geometry(f"340x280+{x}+{y}")
+            settings_window.grab_set()
+            label1 = ttk.Label(settings_window, text="Set desired location for downloads")
+            label1.pack()
+            frame = ttk.Frame(settings_window)
+            frame.pack()
+            entry = ttk.Entry(frame, width=30)
+            entry.insert(0, str(self.download_path))
+            entry.pack(side='left')
+            button = ttk.Button(frame, command=lambda: get_and_refresh_download_path(entry))
+            button.pack(side='right', padx=10)
+
         # Options menu
         self.options_menu = tk.Menu(self.main_toolbar, tearoff=False)
-        self.options_menu.add_command(label="Settings")
+        self.options_menu.add_command(label="Options", command=open_settings_window)
         self.main_toolbar.add_cascade(label="Options", menu=self.options_menu)
 
         # Help menu
@@ -147,15 +172,16 @@ class MainUI:
         self.button.config(state="disabled")
 
         thread = threading.Thread(
-            target=mock_main_logic,
+            target=main_logic,
             args=[
-                self.entry,
-                self.select_mp3_bitrate,
-                self.download_cover_bool,
-                self.start_cut_timestamp,
-                self.end_cut_timestamp,
+                self.entry.get(),
+                self.select_mp3_bitrate.get(),
+                self.download_cover_bool.get(),
+                self.start_cut_timestamp.get(),
+                self.end_cut_timestamp.get(),
                 self.queue
-            ]
+            ],
+            daemon=True
         )
         thread.start()
 

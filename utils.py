@@ -30,7 +30,7 @@ def ffmpeg_existence_check(script_directory) -> Path:
         sys.exit()
 
 def video_to_mp3_standard_options(
-        desktop: Path, 
+        download_path: Path, 
         ffmpeg_path : Path, 
         bitrate : str = '128', 
         writethumbnail : bool = False,
@@ -54,7 +54,7 @@ def video_to_mp3_standard_options(
         "postprocessor_args": {
             "EmbedThumbnail": ["-id3v2_version", "3"]
         },
-        "outtmpl": str(desktop / "%(title)s.%(ext)s"),
+        "outtmpl": str(download_path / "%(title)s.%(ext)s"),
         "ffmpeg_location": str(ffmpeg_path)
     }
 
