@@ -31,16 +31,19 @@ class MainUI:
 
         def get_and_refresh_download_path(entry):
             path = filedialog.askdirectory()
-            self.download_path = path
-            entry.delete(0, tk.END)
-            entry.insert(0, str(self.download_path))
-            print(self.download_path)
+            if path != '':
+                self.download_path = path
+                entry.delete(0, tk.END)
+                entry.insert(0, str(self.download_path))
+                print(self.download_path)
 
         def open_settings_window():
             settings_window = tk.Toplevel(self.root)
             settings_window.title("Options")
             x = self.root.winfo_x()
             y = self.root.winfo_y()
+            offset = (600 - 340) // 2
+            print(offset)
             settings_window.geometry(f"340x280+{x}+{y}")
             settings_window.grab_set()
             label1 = ttk.Label(settings_window, text="Set desired location for downloads")
