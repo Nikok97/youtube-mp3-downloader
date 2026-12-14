@@ -42,8 +42,10 @@ class MainUI:
             settings_window.title("Options")
             x = self.root.winfo_x()
             y = self.root.winfo_y()
-            offset = (600 - 340) // 2
-            print(offset)
+            offset_x = (600 - 340) // 2
+            offset_y = (450 - 280) // 2
+            x += offset_x
+            y += offset_y
             settings_window.geometry(f"340x280+{x}+{y}")
             settings_window.grab_set()
             label1 = ttk.Label(settings_window, text="Set desired location for downloads")
