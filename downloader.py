@@ -1,6 +1,3 @@
-import yt_dlp
-import sys
-import threading
 import time
 
 from pathlib import Path
@@ -81,39 +78,3 @@ def mock_main_logic(
     queue.put(("finished", True))
 
     return True
-
-def on_download(
-    download_cover_bool,
-    entry,
-    select_mp3_bitrate,
-    start_cut_timestamp,
-    end_cut_timestamp,
-    progress_bar,
-    button,
-    queue,
-    root,
-    check_progress
-):
-    writethumbnail = download_cover_bool.get()
-    url = entry.get()
-    bitrate = select_mp3_bitrate.get()
-    start_time = start_cut_timestamp.get()
-    end_time = end_cut_timestamp.get()
-
-    progress_bar["value"] = 0
-    button.config(state="disabled")
-
-    thread = threading.Thread(
-        target=main_logic,
-        args=[
-            url,
-            bitrate,
-            writethumbnail,
-            start_time,
-            end_time,
-            queue
-        ]
-    )
-    thread.start()
-
-    root.after(100, check_progress)

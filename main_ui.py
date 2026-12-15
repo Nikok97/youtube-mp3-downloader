@@ -11,11 +11,11 @@ class MainUI:
 
     def __init__(self) -> None:
         self.download_path = return_user_desktop()
-    
-    def start_ui(self):
-
         self.queue = Queue()
 
+    def start_ui(self):
+
+        # Main window
         self.root = tk.Tk()
         sv_ttk.set_theme("dark")
         self.root.title("Audio Downloader")
@@ -131,7 +131,8 @@ class MainUI:
         self.button.pack(pady=10)
 
         self.progress_bar = ttk.Progressbar(
-            self.root, mode="determinate", orient="horizontal"
+            self.root, mode="determinate", 
+            orient="horizontal"
         )
         self.progress_bar.pack(pady=10)
 
