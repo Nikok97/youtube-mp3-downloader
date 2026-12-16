@@ -1,17 +1,21 @@
 import tkinter as tk
 import threading
 import sv_ttk
+import time
 
 from tkinter import ttk, filedialog
 from queue import Queue, Empty
-from downloader import main_logic, mock_main_logic
-from utils import return_user_desktop
+from pathlib import Path
+
+from downloader import single_youtube_url_no_list, video_to_mp3_standard_options, download_video_to_mp3
+from utils import return_user_desktop, ffmpeg_existence_check
 
 class MainUI:
 
     def __init__(self) -> None:
         self.download_path = return_user_desktop()
         self.queue = Queue()
+        self.ffmpeg_path = ffmpeg_existence_check(script_directory=Path(__file__).resolve().parent)
 
     def start_ui(self):
 
@@ -150,6 +154,7 @@ class MainUI:
                     self.progress_bar["value"] = value
 
                 elif message_type == "finished":
+                    self.entry.delete(0, tk.END)
                     self.button.config(state="normal")
                     self.root.after(
                         1000,
@@ -178,7 +183,7 @@ class MainUI:
         self.button.config(state="disabled")
 
         thread = threading.Thread(
-            target=main_logic,
+            target=self.main_logic,
             args=[
                 self.entry.get(),
                 self.select_mp3_bitrate.get(),
@@ -192,3 +197,67 @@ class MainUI:
         thread.start()
 
         self.root.after(100, self.check_progress)
+
+    def main_logic(
+        self,
+        input_url : str, 
+        bitrate : str, 
+        writethumbnail : bool,
+        start_cut_time : str | None,
+        end_cut_time: str | None,
+        queue : Queue
+    ) -> bool | None: 
+        try:
+            clean_url = single_youtube_url_no_list(input_url)
+        except Exception as e:
+            queue.put(("Generic message for else branch", False))
+            print(f"Unable to clean URL {input_url} because of error: {e}")
+            return False
+
+        ydl_opts = video_to_mp3_standard_options(
+            self.download_path, 
+            self.ffmpeg_path, 
+            bitrate, 
+            writethumbnail,
+            start_cut_time,
+            end_cut_time
+        )
+
+        try:
+
+            if download_video_to_mp3(
+                ydl_opts, 
+                clean_url,
+                queue
+            ):
+                queue.put(("finished", True))
+                return True
+            
+        except Exception as e:
+            print(f"This error ocurred while trying to download URL {clean_url}: {e}")
+            print("To possibly solve, open CMD console and run this command to update yt-dlp: pip install --upgrade yt-dlp")
+            queue.put(("Generic message for else branch", False))
+            return False
+
+    def mock_main_logic(
+        self,
+        input_url: str,
+        bitrate: str,
+        writethumbnail: bool,
+        start_cut_time: str | None,
+        end_cut_time: str | None,
+        queue: Queue
+    ) -> bool:
+
+        path = Path(self.download_path)
+
+        with open(path/ 'mock.txt', 'w', encoding='utf-8') as f:
+            f.write("Mock")
+
+        for progress in range(0, 101, 10):
+            queue.put(("progress", progress))
+            time.sleep(0.3)
+
+        queue.put(("finished", True))
+
+        return True
